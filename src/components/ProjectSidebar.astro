@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProjectIcon from "./ProjectIcon.astro";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+  current: string;
+}
+
+const { projects, current } = Astro.props;
+---
+
+<aside
+  data-sidebar
+  data-tone-inverted
+  class="sidebar hidden lg:block sticky top-[calc(var(--ui-header-height)+0.5rem)] self-start max-h-[calc(100svh-var(--ui-header-height)-1.25rem)] overflow-y-auto overscroll-contain bg-inverted text-inverted"
+>
+  <div data-sidebar-track class="relative isolate">
+    <nav aria-label="Projects">
+      <ul>
+        {projects.map((project) => (
+          <li>
+            <a
+              href={`/projects/${project.id}/`}
+              aria-current={project.id === current ? "page" : undefined}
+              class="flex items-center gap-3 h-10 px-2 text-sm font-medium"
+            >
+              <ProjectIcon project={project} class="size-6 relative z-1" />
+              <span class="truncate">{project.data.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <canvas aria-hidden="true" class="absolute inset-0 size-full pointer-events-none mix-blend-difference"></canvas>
+  </div>
+</aside>
+
+<script>
+  import { startNavHighlight } from "../lib/nav-highlight";
+
+  const sidebar = document.querySelector<HTMLElement>("[data-sidebar]")!;
+  const track = sidebar.querySelector<HTMLElement>("[data-sidebar-track]")!;
+  const active = track.querySelector<HTMLElement>("[aria-current]");
+  // Keeps the current project in view without moving the page itself.
+  if (active) sidebar.scrollTop = active.offsetTop - sidebar.clientHeight / 2;
+  startNavHighlight(track, track.querySelector("canvas")!, {
+    axis: "y",
+    storageKey: "sidebar-highlight",
+  });
+</script>
+
+<style>
+  .sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+  }
+  a:focus-visible {
+    outline-offset: -4px;
+  }
+  :global(html:not(.js)) a[aria-current] {
+    background: white;
+    color: black;
+  }
+</style>

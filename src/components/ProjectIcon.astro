@@ -1,0 +1,23 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Sizes the tile; its content follows. */
+  class?: string;
+}
+
+const { project, class: className } = Astro.props;
+// Glyphs sit on a 12-pixel grid: only multiples of it stay sharp, hence the rounding below.
+const { icon, glyph } = project.data;
+---
+
+<span class:list={["grid place-items-center shrink-0 bg-elevated text-black ring ring-inset ring-primary", className]} aria-hidden="true">
+  {icon ? (
+    <Image src={icon} alt="" width={144} height={144} fit="contain" class="size-[66%] object-contain" />
+  ) : (
+    <Icon name={glyph} class="size-[round(down,62%,12px)]" />
+  )}
+</span>

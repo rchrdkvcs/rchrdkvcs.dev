@@ -37,14 +37,36 @@ const ogImage =
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary" />
     <meta name="color-scheme" content="light" />
+    {/* Inlined: Chrome drops the page transition when the opt-in sits in a stylesheet not cached yet. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
   </head>
   <body>
-    <Header email={profile.email} />
-    <main class="min-h-[calc(100vh-var(--ui-header-height))]">
-      <div class="w-full max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8">
-        <slot />
-      </div>
+    <Header />
+    <main class="min-h-svh pt-(--ui-header-height)">
+      <slot />
     </main>
     <Footer />
+    <script>
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            target.classList.add("is-in");
+            observer.unobserve(target);
+          }
+        },
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      document.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
+    </script>
   </body>
 </html>

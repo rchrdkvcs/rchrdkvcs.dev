@@ -1,43 +1,42 @@
 ---
 name: "Pokerify"
-description: "A REST API for simulating Texas Hold'em poker games with JWT authentication, AI opponents, and full game logic including hand evaluation and betting rounds."
-tags: ["NestJS", "MongoDB", "TypeScript", "Docker"]
+description: "A REST API prototype for Texas Hold'em, with accounts, tables, betting rounds and a computer player, built with NestJS and MongoDB."
+cover: "./images/pokerify-1.webp"
+glyph: "pixel/spade"
+tags: ["NestJS", "MongoDB", "TypeScript", "JWT", "OpenAPI", "Docker"]
 github: "https://github.com/rchrdkvcs/pokerify"
 order: 15
+draft: true
 ---
 
-## A Poker Engine, Not a Poker Game
+![API reference for the player action endpoint](./images/pokerify-1.webp)
 
-Pokerify is a backend-only API. No frontend, no UI — just pure game logic exposed through REST endpoints. Any client can plug into it. The idea was to build a robust Texas Hold'em engine that handles the hard parts: deck management, betting rounds, hand evaluation, and AI opponents.
+## Context
 
-## How a Game Works
+Pokerify is a backend exercise: model a game of Texas Hold'em as a REST API, with no frontend. Poker suits this well, because a hand has strict phases, a turn order and rules about who can do what.
 
-1. Register an account → you get 1000€ and a JWT token
-2. Create a table with custom blinds, or join an existing one
-3. If you're alone, an AI player joins automatically
-4. Start the game → cards are dealt, blinds are placed
-5. Play through PRE_FLOP → FLOP → TURN → RIVER → SHOWDOWN
-6. The API evaluates hands and distributes the pot
+## What's inside
 
-Every action goes through `POST /tables/:id/action` with a simple body: `{ "action": "raise", "amount": 50 }`. The API handles turn order, phase transitions, and the AI responds on its own turn.
+- Registration and login with JWT, and passwords hashed with bcrypt
+- Tables you can create with your own blinds, list, join and leave
+- One endpoint for every move: fold, check, call, raise or all-in
+- A rule-based computer player that joins when you start a game alone
+- An interactive API reference at `/api`
 
-## The Hand Evaluator
+![Table endpoints in the API reference](./images/pokerify-2.webp)
 
-This was the fun part. The evaluator ranks every possible hand from High Card to Royal Flush, compares them properly (including kickers), and determines winners — even in split-pot scenarios.
+## From the deal to the showdown
 
+Starting a game deals the cards and posts the blinds. Each action then moves the table forward:
+
+```text
+PRE_FLOP > FLOP > TURN > RIVER > SHOWDOWN
 ```
-Royal Flush > Straight Flush > Four of a Kind > Full House >
-Flush > Straight > Three of a Kind > Two Pair > Pair > High Card
-```
 
-## Under the Hood
+At the showdown, the evaluator goes through the 21 five-card combinations a player can make from seven cards and keeps the best one.
 
-- **NestJS** with a clean modular architecture (`auth/`, `tables/`, `poker/`, `ai/`)
-- **MongoDB + Mongoose** for flexible game state — poker tables have complex, nested state that fits NoSQL well
-- **JWT + bcrypt** for auth
-- **Swagger** for interactive API docs at `/api`
-- **Docker Compose** for both dev and prod environments
+It is still a prototype: saving the state of a hand between requests and ranking every combination correctly are not finished, so it is not ready for full games.
 
-## The AI
+## Stack
 
-Keeps it simple: checks when possible, calls if it can afford it, folds otherwise. Not a poker genius — but good enough to give you someone to play against when testing alone.
+NestJS 11 and TypeScript, with Mongoose for MongoDB and class-validator for incoming data. The OpenAPI document is generated from the code and displayed with Scalar. Docker Compose files cover development and production, and a Bruno collection holds ready-made requests.

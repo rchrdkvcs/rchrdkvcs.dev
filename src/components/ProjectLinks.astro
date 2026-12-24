@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Button from "./Button.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { data } = Astro.props.project;
+---
+
+<div class="flex shrink-0 gap-1">
+  {data.demo && (
+    <Button
+      href={data.demo}
+      icon="pixelarticons:external-link-sharp"
+      variant="ghost"
+      size="lg"
+      external
+      ariaLabel={`${data.name} live demo`}
+    />
+  )}
+  {data.github && (
+    <Button
+      href={data.github}
+      icon="pixelarticons:github"
+      variant="ghost"
+      size="lg"
+      external
+      ariaLabel={`${data.name} source code`}
+    />
+  )}
+</div>

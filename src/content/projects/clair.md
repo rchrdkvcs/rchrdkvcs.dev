@@ -1,33 +1,45 @@
 ---
 name: "Clair"
-description: "A personal budgeting app in French: plan income, bills, subscriptions and installment purchases, then optionally sync your bank account and match real transactions against the plan."
-tags: ["AdonisJS", "Vue", "Inertia.js", "TypeScript", "PostgreSQL", "shadcn-vue", "Open Banking"]
+description: "A personal budgeting app in French: plan income, bills, envelopes and installments, then optionally check the plan against real bank transactions."
+cover: "./images/clair-1.webp"
+icon: "./icons/clair.svg"
+tags: ["AdonisJS", "Vue 3", "Inertia.js", "TypeScript", "PostgreSQL", "shadcn-vue", "Open Banking"]
 order: 4
 ---
 
 ## Context
 
-Most budgeting apps either want full access to your bank from day one or stay stuck at a spreadsheet. Clair starts with a plan you enter by hand, and the bank connection is optional. When it is on, real transactions confirm the plan instead of duplicating it.
+I wanted to know what I can still spend this month without handing my bank access to an app on day one. Clair starts as a plan entered by hand. Connecting a bank is optional, and real transactions then confirm the plan instead of duplicating it. The interface is in French.
 
-![Monthly overview with key figures, payment calendar and six-month history](./images/clair-1.png)
+![Monthly overview with the money left to spend and upcoming payments](./images/clair-1.webp)
 
 ## What's inside
 
-- One-off, monthly and yearly income
-- Everyday expenses by category, monthly envelopes for variable spending, and savings shown apart from expenses
-- Fixed charges and subscriptions with an optional end date
-- Installment purchases with fees spread across the schedule, the last payment adjusting the cents
-- A monthly overview with a six-month history, upcoming payments and a yearly payment calendar
-- Clear figures: what is left to live on after fixed commitments, and what is left to spend this month
+- Income, fixed charges, subscriptions, one-off expenses and savings
+- Monthly envelopes for variable spending such as groceries
+- Installment purchases with their fees spread over the schedule
+- A six-month history, a yearly payment calendar and a projected balance up to twelve months ahead
 
-![Operations list mixing expenses, subscriptions and fixed charges](./images/clair-2.png)
+![Operations of the month with their type and payment status](./images/clair-2.webp)
 
-![Installment plans with progress, monthly payment and fees](./images/clair-3.png)
+Each purchase paid in several installments keeps its own schedule and shows what is left.
 
-## Bank sync and matching
+![Installment purchases with their progress and remaining amount](./images/clair-3.webp)
 
-An optional Enable Banking connection imports balances and transactions. Each transaction can be matched to a planned payment, including partial payments, refunds, splits, and date or amount gaps. Classification rules file similar transactions automatically, with a preview of the past transactions they would have matched. Clair never initiates a payment.
+## Matching a plan with a bank statement
+
+Bank connections go through Enable Banking, and Clair never initiates a payment. Each transaction can settle a planned payment, in full or in part, and refunds or split payments are handled. Suggestions compare the amount, the date and the words of the label, once bank jargon is removed:
+
+```text
+"CARTE 12/10 CARREFOUR MARKET 1234"  ->  "carrefour market"
+```
+
+The same cleaned label feeds the rules that file similar transactions later. With a bank linked, the main figure starts from the real balance, then subtracts what the plan still expects this month. Without one, Clair only shows forecasts.
+
+![Bank transactions to classify, two of them with a suggested match](./images/clair-4.webp)
+
+Amounts are integer cents everywhere, and the last installment absorbs the rounding.
 
 ## Stack
 
-AdonisJS 7, Inertia 3, Vue 3, Lucid and PostgreSQL, Tailwind CSS 4, shadcn-vue and Reka UI. Amounts are stored as integer cents. Oxlint, Oxfmt, unit, functional and Playwright browser tests run in CI.
+AdonisJS 7, Inertia.js 3, Vue 3, PostgreSQL, Tailwind CSS 4, shadcn-vue and Reka UI. Unit, functional and Playwright browser tests run in CI.

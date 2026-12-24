@@ -1,33 +1,43 @@
 ---
 name: "Camescope"
-description: "A WebRTC streaming tool for esports broadcasts: remote players share their camera from a link, and an admin panel composes them into OBS layouts in real time."
-tags: ["AdonisJS", "Vue", "Inertia.js", "WebRTC", "mediasoup", "Socket.IO", "Docker"]
+description: "A WebRTC tool for esports broadcasts: players share their camera from a link, and the production team gets every feed in OBS as a browser source."
+cover: "./images/camescope-1.webp"
+glyph: "pixelarticons:webcam"
+tags: ["AdonisJS", "Vue", "Inertia.js", "WebRTC", "mediasoup", "Socket.IO"]
 github: "https://github.com/rchrdkvcs/camescope"
 order: 8
 ---
 
 ## Context
 
-During online tournaments, casters want to show player cameras on stream. Asking every player to set up their own streaming software does not scale. Camescope gives each player a link: they open it, allow their camera, and the production team gets the feed directly in OBS.
+During online tournaments, casters want player cameras on stream. Asking every player to set up streaming software does not scale. With Camescope, a player opens a link, allows the camera, and the feed shows up in OBS.
 
-![Guest page publishing a camera feed, with a QR code to join from a phone](./images/camescope-1.png)
+![Player page sharing a camera, with a QR code to join from a phone](./images/camescope-1.webp)
 
-## How it works
+## What's inside
 
-The app has three views:
+- **Player page**: a camera preview, a button to go live, and a QR code to continue on a phone
+- **Admin panel**: the list of live rooms, and a click to choose which one is on air
+- **OBS overlays**: two pages to add as browser sources, one with rows of cameras at the bottom, one with a column on the left
 
-- **Guest**: the player page, reached from a room link or QR code, that publishes the camera
-- **Admin**: the control panel to create tournament sessions, pick a layout and switch what goes on air
-- **OBS**: a browser source that renders the live composition for the broadcast
+![Overlay with five live cameras along the bottom of the frame](./images/camescope-2.webp)
 
-Sessions move from draft to active to finished. Layouts are stored as JSON configurations (camera positions, sizes, background), with presets and custom layouts that can be duplicated and edited.
+When the admin switches rooms, the overlays drop the old feeds and pick up the new ones without a reload. A REST API also stores tournament sessions and camera layouts as JSON, but the interface does not use it yet.
 
-![OBS overlay showing five live player cameras](./images/camescope-2.png)
+## One upload per player
 
-## Real-time media
+Video goes through a mediasoup SFU instead of peer-to-peer connections. Each player uploads one stream, and the server forwards it to every overlay that needs it.
 
-Video goes through a mediasoup SFU on the server instead of peer-to-peer connections, so one player feed can reach several viewers without extra upload. Socket.IO handles signaling. TURN credentials come from Cloudflare Realtime and are cached for an hour, so players behind strict NATs can still connect.
+```text
+player A --+                       +--> /obs
+player B --+--> mediasoup (SFU) ---+
+player C --+                       +--> /program
+```
+
+Socket.IO carries the signaling. TURN credentials come from Cloudflare and are cached for an hour, with public STUN servers as a fallback.
+
+![Alternative overlay with the same cameras stacked on the left](./images/camescope-3.webp)
 
 ## Stack
 
-AdonisJS 6, Inertia.js, Vue 3, mediasoup, Socket.IO, Lucid ORM and Docker, with a UDP port range exposed for media traffic.
+AdonisJS 6, Inertia.js, Vue 3, Nuxt UI, mediasoup, Socket.IO, Lucid with PostgreSQL, and a Docker image that exposes the UDP range used for media.

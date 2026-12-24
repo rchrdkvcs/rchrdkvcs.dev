@@ -5,12 +5,23 @@ import { getSkills } from "../lib/content";
 const skills = await getSkills();
 ---
 
-<ul class="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+<ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-primary border border-primary">
   {skills.map(({ data: skill }) => (
-    <li class="flex flex-col items-start bg-default ring ring-primary p-4 sm:p-6">
-      <Icon name={skill.icon} class="size-5 shrink-0 text-primary mb-2.5" aria-hidden="true" />
-      <h3 class="text-base text-pretty font-semibold text-highlighted">{skill.label}</h3>
-      <p class="text-[15px] text-pretty text-muted mt-1">{skill.description}</p>
+    <li
+      data-pixel-fill
+      class="relative isolate flex sm:flex-col gap-4 sm:gap-0 sm:min-h-60 bg-grain p-5 sm:p-6 transition-colors duration-150 data-filled:text-inverted"
+    >
+      <Icon name={skill.icon} class="size-8 sm:size-12 shrink-0" aria-hidden="true" />
+      <div class="sm:mt-auto sm:pt-8">
+        <h3 class="text-lg text-pretty font-semibold">{skill.label}</h3>
+        <p class="text-sm/6 text-pretty mt-1 opacity-85">{skill.description}</p>
+      </div>
     </li>
   ))}
 </ul>
+
+<script>
+  import { attachPixelFill } from "../lib/pixel-fill";
+
+  document.querySelectorAll<HTMLElement>("[data-pixel-fill]").forEach(attachPixelFill);
+</script>

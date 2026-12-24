@@ -1,37 +1,36 @@
 ---
 name: "SoundVault"
-description: "A full-stack music platform for producers and sound designers to upload, share, and discover VST presets and sound packs, built as a PWA with Vue 3 and AdonisJS."
-tags: ["Vue", "AdonisJS", "TypeScript", "PostgreSQL"]
+description: "A web catalogue where music producers publish and discover VST plugins and presets, with a Vue frontend and an AdonisJS API."
+cover: "./images/soundvault-1.webp"
+icon: "./icons/soundvault.png"
+tags: ["Vue", "AdonisJS", "TypeScript", "PostgreSQL", "Pinia", "Tailwind CSS"]
 github: "https://github.com/rchrdkvcs/soundvault.cloud"
 order: 14
 ---
 
+![Plugin gallery with search, category filters and sorting](./images/soundvault-1.webp)
+
 ## Context
 
-Music producers accumulate hundreds of VST presets and sound packs over time, but there's no clean way to share them. Existing platforms are cluttered, expensive, or both. SoundVault is my answer to that — a focused platform where producers can upload, organize, and discover sounds.
+Music producers collect plugins and presets from many different places. SoundVault is a single catalogue where they can publish their own and find what others have made. The frontend and the API live in two separate repositories.
 
-## Two Repos, One Platform
+## What's inside
 
-The project lives across two repositories:
+- An explore page and a gallery with search, categories, a free filter and sorting
+- A four-step form to publish a plugin, with its cover, screenshots, demo track and files
+- User profiles, and favorites stored in the browser
+- Free and paid listings, with discounted prices. Payment itself is not implemented
 
-- **soundvault.cloud** — Vue 3 + Vite frontend, built as a PWA
-- **api.soundvault.cloud** — AdonisJS 6 REST API with PostgreSQL
+![Explore page of the catalogue](./images/soundvault-2.webp)
 
-Keeping them separate was a deliberate choice. The frontend can be deployed to a CDN independently, and the API scales on its own. They communicate through a clean REST interface.
+## Handling uploads
 
-## Notable Decisions
+A listing can carry several kinds of files, so the API checks each one by extension and size: up to 50 MB for the plugin, 20 MB for the demo track, 10 MB for presets and 5 MB for the cover. A cover is required, along with a plugin file or at least one preset. Files go through AdonisJS Drive, which keeps the storage location out of the application code.
 
-**PWA over native.** Adding a web app manifest and optimizing for mobile gave us the "app feel" without the App Store overhead. Users can install SoundVault on their home screen.
+Prices are stored in cents to avoid rounding problems, and the list endpoint handles search, filters, sorting and pagination on the server.
 
-**Initials over avatars.** Early on, profile images were killing load times. Replacing them with generated initials-based avatars cut page weight significantly — a small change with a big impact.
-
-**Nixpacks for deployment.** After several iterations (the commit history tells the story), I landed on a Nixpacks configuration that handles the Node.js build pipeline cleanly.
+![Publishing form for a new plugin](./images/soundvault-3.webp)
 
 ## Stack
 
-|              |                                             |
-| ------------ | ------------------------------------------- |
-| **Frontend** | Vue 3, Vite, TypeScript, PWA                |
-| **Backend**  | AdonisJS 6, PostgreSQL                      |
-| **Auth**     | Session-based with secure password handling |
-| **Deploy**   | Nixpacks on Node.js 22                      |
+Vue 3, Vite, Pinia and Tailwind CSS 4 for the frontend, with a small set of components written for the project. The API runs on AdonisJS 6 and PostgreSQL, uses access tokens for authentication and has a Swagger UI reference.

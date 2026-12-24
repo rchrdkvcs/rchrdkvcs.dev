@@ -1,43 +1,46 @@
 ---
 import Button from "./Button.astro";
 import Logo from "./Logo.astro";
+import PixelField from "./PixelField.astro";
 import { getProfile } from "../lib/content";
 
 const profile = await getProfile();
 
 const socials = [
-  profile.github && { icon: "simple-icons:github", href: profile.github, label: "GitHub" },
-  profile.twitter && { icon: "simple-icons:x", href: profile.twitter, label: "X" },
-  profile.linkedin && { icon: "simple-icons:linkedin", href: profile.linkedin, label: "LinkedIn" },
-  { icon: "hugeicons:mail-01", href: `mailto:${profile.email}`, label: "Email" },
+  profile.github && { icon: "pixelarticons:github", href: profile.github, label: "GitHub" },
+  profile.twitter && { icon: "pixelarticons:x", href: profile.twitter, label: "X" },
+  profile.linkedin && { icon: "pixelarticons:linkedin", href: profile.linkedin, label: "LinkedIn" },
 ].filter((s) => !!s);
+
+// The address spans the container: monospace glyphs are 0.6em wide, minus the tracking.
+const emailSize = `${100 / (profile.email.length * 0.54)}cqi`;
 ---
 
-<footer class="bg-default border-t border-default">
-  <div class="relative max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="flex flex-col md:flex-row justify-between gap-10">
-      <div class="flex gap-8 items-center">
-        <Logo class="size-20 shrink-0" />
-        <p class="text-muted text-sm max-w-xs leading-relaxed">{profile.bio}</p>
-      </div>
+<footer data-tone-inverted class="relative isolate overflow-clip bg-inverted text-inverted">
+  <PixelField tone="light" fade="0.05,0.42" density={0.5} />
+  <div class="container-page pt-48 sm:pt-72 pb-8">
+    <div class="@container">
+      <p class="mb-3 font-semibold">Contact</p>
+      <a
+        href={`mailto:${profile.email}`}
+        class="block w-fit whitespace-nowrap font-bold leading-none tracking-[-0.06em] py-[0.1em] -ms-[0.05em] text-white decoration-accent decoration-[0.06em] underline-offset-[0.14em] hover:underline"
+        style={`font-size: ${emailSize}`}
+      >{profile.email}</a>
+    </div>
 
-      <div class="flex flex-col gap-2">
-        <span class="text-toned uppercase text-sm font-medium tracking-widest">Contact</span>
-        <div class="flex gap-2">
-          {socials.map((s) => (
-            <Button
-              href={s.href}
-              icon={s.icon}
-              ariaLabel={s.label}
-              variant="neutral"
-              external={!s.href.startsWith("mailto:")}
-            />
-          ))}
-        </div>
+    <div class="mt-16 sm:mt-24 flex flex-col md:flex-row justify-between gap-10 md:items-end">
+      <div class="flex gap-6 sm:gap-8 items-center">
+        <Logo class="w-20 h-auto shrink-0 text-white!" />
+        <p class="text-sm max-w-xs leading-relaxed">{profile.bio}</p>
+      </div>
+      <div class="flex gap-2">
+        {socials.map((s) => (
+          <Button href={s.href} icon={s.icon} ariaLabel={s.label} variant="neutral" size="xl" external />
+        ))}
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-2 text-muted text-sm mt-8 md:mt-16">
+    <div class="flex flex-col sm:flex-row justify-between gap-2 text-sm mt-12 pt-6 border-t border-white/20">
       <span>
         ©{new Date().getFullYear()} {profile.name}
       </span>

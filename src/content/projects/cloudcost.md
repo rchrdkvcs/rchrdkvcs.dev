@@ -1,33 +1,43 @@
 ---
 name: "CloudCost"
-description: "A cloud pricing comparison tool with AI-powered recommendations that aggregates pricing data from multiple providers like DigitalOcean and Hetzner."
-tags: ["AdonisJS", "Nuxt", "TypeScript", "AI"]
+description: "A cloud server comparison tool that stores plans from five providers in one format and ranks them by the resources you get for the price."
+cover: "./images/cloudcost-1.webp"
+glyph: "pixelarticons:cloud"
+tags: ["AdonisJS", "Nuxt", "TypeScript", "PostgreSQL", "Tuyau", "Bun"]
 github: "https://github.com/rchrdkvcs/cloudcost"
 order: 16
+draft: true
 ---
 
-## Why This Exists
+![Comparison form with CPU, memory, provider and region choices](./images/cloudcost-1.webp)
 
-Picking a cloud plan shouldn't require opening 15 tabs. CloudCost pulls pricing from providers like DigitalOcean and Hetzner, normalizes the data, and lets you compare side by side. An LLM-powered recommendation engine scores plans based on your needs.
+## Context
 
-## How It Works
+Comparing cloud servers usually means one browser tab per provider, each with its own units and naming. CloudCost puts the plans in one database, so you choose a CPU and memory size and see the offers side by side. It was a team project with two other developers.
 
+## What's inside
+
+- A form to choose vCPU, memory, providers and regions
+- A recommendation table with the best plan from each provider
+- A details page with the remaining plans, sortable by any column and printable to PDF
+- Accounts with registration and login
+
+![Best plan per provider, with the recommended one highlighted](./images/cloudcost-2.webp)
+
+## One format for five price lists
+
+A command, `node ace sync:pricing`, imports plans from AWS, Azure, Scaleway, DigitalOcean and Hetzner. Each API describes its servers differently, so every provider has its own fetcher that maps the response to a common `cloud_plans` table. AWS and Azure only give hourly prices here, so the monthly price is computed over 730 hours.
+
+The ranking is a short formula that runs locally, with no external service:
+
+```ts
+score = (plan.cpu + plan.ramGb) / plan.priceMonthly
 ```
-User fills form → API fetches provider pricing →
-Normalize & filter → LLM scores plans →
-Grouped recommendations by provider
-```
 
-The pricing sync pulls live data from provider APIs and stores it locally. Filtering happens post-processing (by OS, region, specs), which keeps the sync logic clean and the filtering flexible.
+The best score wins for each provider, then providers are sorted by that same score. It ignores storage and bandwidth, but the result is predictable and easy to check.
 
-## The LLM Piece
+![Sortable table of the other matching plans](./images/cloudcost-3.webp)
 
-Originally, recommendations hit an external AI API. I ended up replacing that with a **local scoring algorithm** — faster, more predictable, no API costs. Plans are grouped per provider, duplicates are excluded, and the top picks surface with a clear explanation of why they scored high.
+## Stack
 
-## Built With
-
-AdonisJS 6 handles the API, pricing sync, auth, and the recommendation logic. Nuxt powers the frontend with comparison forms and a simulation page where you can tweak configs and see pricing update in real-time. Docker Compose runs the dev database.
-
-## What I Took Away
-
-Working with multiple third-party pricing APIs taught me that data normalization is 80% of the work. Every provider structures their pricing differently, and building a unified comparison model that actually makes sense to the end user was the real challenge — not the AI part.
+AdonisJS 6 and PostgreSQL for the API, Nuxt 4 with Nuxt UI for the frontend, and Tuyau for typed calls between the two. The monorepo uses Bun workspaces and started from my own starter kit, Aduxt.

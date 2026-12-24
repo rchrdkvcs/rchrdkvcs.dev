@@ -1,0 +1,27 @@
+---
+interface Props {
+  tone?: "dark" | "light";
+  /** Vertical fade as "from,to" fractions of the height: full at `from`, gone at `to`. */
+  fade?: string;
+  density?: number;
+}
+
+const { tone = "dark", fade = "0,1", density = 0.6 } = Astro.props;
+---
+
+<canvas
+  data-pixel-field
+  data-tone={tone}
+  data-fade={fade}
+  data-density={density}
+  aria-hidden="true"
+  class="absolute inset-0 -z-1 size-full pointer-events-none"></canvas>
+
+<script>
+  import { startPixelField } from "../lib/pixel-field";
+
+  document.querySelectorAll<HTMLCanvasElement>("[data-pixel-field]").forEach(async (canvas) => {
+    const ready = await startPixelField(canvas).catch(() => false);
+    if (!ready) canvas.parentElement!.dataset.fieldFailed = "";
+  });
+</script>

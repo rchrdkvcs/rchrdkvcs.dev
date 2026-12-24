@@ -6,10 +6,10 @@ import { Icon } from "astro-icon/components";
   <button
     type="button"
     aria-label="Copy code to clipboard"
-    class="group/copy absolute top-2.5 end-2.5 p-1.5 text-muted bg-muted border border-muted hover:text-highlighted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition cursor-pointer"
+    class="group/copy grid place-items-center size-10 hover:bg-white hover:text-black transition-colors duration-150 cursor-pointer"
   >
-    <Icon name="lucide:copy" class="size-4 group-data-copied/copy:hidden" aria-hidden="true" />
-    <Icon name="lucide:copy-check" class="size-4 hidden group-data-copied/copy:block" aria-hidden="true" />
+    <Icon name="pixelarticons:copy-sharp" class="size-6 group-data-copied/copy:hidden" aria-hidden="true" />
+    <Icon name="pixelarticons:check" class="size-6 hidden group-data-copied/copy:block" aria-hidden="true" />
   </button>
 </template>
 
@@ -18,17 +18,22 @@ import { Icon } from "astro-icon/components";
 
   document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
     if (!template) return;
-    const wrapper = document.createElement("div");
-    wrapper.className = "relative group";
-    pre.replaceWith(wrapper);
-    wrapper.append(pre);
+    const block = document.createElement("div");
+    block.className = "code-block";
+    block.dataset.toneInverted = "";
+    pre.replaceWith(block);
 
+    const bar = document.createElement("div");
+    bar.className = "code-bar";
+    const language = document.createElement("span");
+    language.textContent = pre.dataset.language ?? "text";
     const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
     button.addEventListener("click", async () => {
       await navigator.clipboard.writeText(pre.innerText);
       button.dataset.copied = "";
       setTimeout(() => delete button.dataset.copied, 2000);
     });
-    wrapper.append(button);
+    bar.append(language, button);
+    block.append(bar, pre);
   });
 </script>

@@ -1,35 +1,42 @@
 ---
 name: "Via"
-description: "An open-source terminal for Windows, macOS and Linux, with a sidebar of spaces and tabs, split views, a local vault for SSH hosts and keys, and a built-in SFTP explorer."
+description: "An open-source terminal for Windows, macOS and Linux, with spaces and split views, an encrypted vault for SSH hosts, and a built-in SFTP explorer."
+cover: "./images/via-1.webp"
+icon: "./icons/via.svg"
 tags: ["Tauri", "Rust", "Vue", "TypeScript", "xterm.js", "SSH", "Open Source"]
 github: "https://github.com/rchrdkvcs/via-terminal"
 order: 1
 ---
 
-![Split view with htop over SSH next to a live deploy and its logs](./images/via-1.png)
-
 ## Context
 
-I spend my days jumping between local shells and remote servers. Most terminals treat SSH as an afterthought, and most SSH clients feel like admin panels. Via is a terminal you can live in: a sidebar of spaces and tabs for your sessions, a vault for your servers, and nothing in between.
+I spend my days moving between local shells and remote servers. Most terminals leave SSH to a config file, and most SSH clients feel like admin panels. Via puts both in one window: a sidebar for the sessions, a vault for the servers.
+
+![Split view with htop over SSH on the left and a local test run on the right](./images/via-1.webp)
 
 ## What's inside
 
-- Local shells in a native PTY: PowerShell, CMD, WSL and Git Bash on Windows, and the installed shells on macOS and Linux
-- An embedded SSH client that checks host keys in the interface, asks for 2FA codes, and reconnects in place
-- A command bar to open a shell or a saved host, or connect straight to `user@host:port`
-- Spaces, pinned tabs that come back asleep after a restart, and split views of up to four tabs
-- A vault for hosts, identities, keys and known fingerprints, with secrets encrypted and the key held by the OS keychain
-- A remote SFTP explorer, docked beside a terminal or in its own tab, with transfers and in-app editing
-- Signed in-app updates, published as installers on GitHub Releases
+- Local shells in a native PTY, including WSL and Git Bash on Windows
+- Spaces, folders and pinned tabs that come back asleep after a restart
+- Split views of two to four tabs
+- A command bar to open a shell or a saved host, or connect to `user@host:port`
+- A vault for hosts, identities, keys and known fingerprints
+- Signed in-app updates, distributed through GitHub Releases
 
-![Local project tab with git status, git log and a test run](./images/via-2.png)
+![SFTP explorer docked beside an SSH terminal, with an upload in progress](./images/via-2.webp)
 
-![Vault with hosts grouped by environment and their inherited identity](./images/via-3.png)
+Docked beside a terminal, the remote explorer shares its SSH connection. It transfers files and folders, changes permissions, and opens text files in an editor.
 
-## Local first
+![Vault listing the saved hosts with their account and tags](./images/via-3.webp)
 
-Via runs entirely on your machine: no account, no cloud, works offline. It never reads your `~/.ssh` directory. Product behavior, vocabulary and architecture decisions are documented in the repository as a spec, a glossary and ADRs.
+## Owning the SSH connection
+
+Via first drove the system OpenSSH inside a PTY. That made host key checks, saved passwords and clean reconnections impossible to show in the interface, so I replaced it with an embedded client built on `russh`. The trade-off is documented in an ADR: Via never reads `~/.ssh`, and features such as ProxyJump are not available yet.
+
+Saving a remote file follows the same caution. Via writes a temporary file, checks its mode and owner, then replaces the original atomically. If the server cannot guarantee that, it refuses to save and keeps the draft.
+
+![Command bar searching hosts and open tabs over a split view](./images/via-4.webp)
 
 ## Stack
 
-Tauri 2 and Rust for the native side (PTY, SSH, SFTP, keychain), Vue 3, TypeScript, Pinia, xterm.js with the WebGL renderer, CodeMirror and Tailwind CSS 4. CI runs formatting, linting, Vitest, `cargo test` and `clippy` on every pull request.
+Tauri 2 and Rust (`russh`, `portable-pty`, OS keychain), Vue 3, TypeScript, Pinia, xterm.js, CodeMirror and Tailwind CSS 4. TypeScript types for the IPC layer are generated from the Rust structs.

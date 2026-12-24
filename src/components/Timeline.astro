@@ -9,40 +9,49 @@ const items = await Promise.all(
 );
 ---
 
-<ol class="flex gap-1.5 flex-col w-full">
-  {items.map(({ company, role, logo, startDate, endDate, volunteer, Content }, index) => (
-    <li class="relative flex flex-1 gap-3">
-      <div class="relative flex items-center gap-1.5 flex-col">
-        <span class="inline-flex items-center justify-center shrink-0 size-10 ring-1 ring-primary p-0.5">
-          {logo && <Image src={logo} alt="" width={80} height={80} class="h-full w-full object-cover" />}
-        </span>
-        {index < items.length - 1 && <div role="separator" class="flex-1 rounded-full w-0.5 bg-primary" />}
-      </div>
-      <div class="w-full mt-2 pb-7.5">
-        <h3 class="font-semibold text-highlighted text-base">
-          {role} <span class="font-normal text-muted">@</span> {company}
-          {volunteer && (
-            <span class="ms-1 align-middle inline-flex items-center text-xs font-medium px-1.5 py-0.5 ring ring-inset ring-primary/50 text-toned">
-              Volunteer
-            </span>
-          )}
-        </h3>
-        <p class="text-toned text-xs/5 mt-0.5">
+<div class="relative">
+  <div class="track absolute top-5 bottom-0 start-5 lg:start-84 w-2 -translate-x-1/2" aria-hidden="true">
+    <div class="relative h-full before:absolute before:inset-y-0 before:start-1/2 before:w-0.5 before:-translate-x-1/2 before:bg-primary">
+      <span class="absolute bottom-0 inset-x-0 h-2 bg-accent"></span>
+    </div>
+  </div>
+  <div class="absolute top-5 bottom-0 start-5 lg:start-84 w-px -translate-x-1/2 bg-primary/30" aria-hidden="true"></div>
+
+  <ol class="relative flex flex-col gap-14 lg:gap-20 pb-8">
+    {items.map(({ company, role, logo, startDate, endDate, volunteer, Content }) => (
+      <li class="grid grid-cols-[2.5rem_minmax(0,1fr)] lg:grid-cols-[17.75rem_2.5rem_minmax(0,1fr)] gap-x-5 lg:gap-x-8">
+        <p data-reveal class="max-lg:col-start-2 max-lg:mb-2 lg:pt-1.5 lg:text-end text-sm/6 text-toned">
           <time datetime={startDate.toISOString().slice(0, 10)}>{formatDateRange(startDate, endDate)}</time>
-          <span aria-hidden="true"> · </span>
-          {endDate ? (
-            formatDuration(startDate, endDate)
-          ) : (
-            <span data-ongoing-since={startDate.toISOString()}>{formatDuration(startDate)}</span>
-          )}
+          <span class="lg:hidden" aria-hidden="true"> · </span>
+          <span class="lg:block">
+            {endDate ? (
+              formatDuration(startDate, endDate)
+            ) : (
+              <span data-ongoing-since={startDate.toISOString()}>{formatDuration(startDate)}</span>
+            )}
+          </span>
         </p>
-        <div class="prose text-muted text-wrap text-sm [&>ul]:mt-3 [&>ul]:mb-0 [&>p]:mt-3 [&>p]:mb-0">
-          <Content />
+        <span class="max-lg:row-start-1 max-lg:row-span-2 inline-flex items-center justify-center size-10 bg-elevated ring-1 ring-primary p-1">
+          {logo && <Image src={logo} alt="" width={80} height={80} class="size-full object-contain" />}
+        </span>
+        <div data-reveal style="--i: 1" class="max-lg:col-start-2">
+          <h3 class="font-bold text-2xl sm:text-3xl tracking-[-0.04em] text-highlighted text-pretty">{company}</h3>
+          <p class="mt-1 text-base font-medium text-toned">
+            {role}
+            {volunteer && (
+              <span class="ms-1.5 align-middle inline-flex items-center text-xs px-1.5 py-0.5 ring ring-inset ring-primary/50">
+                Volunteer
+              </span>
+            )}
+          </p>
+          <div class="prose text-muted text-sm max-w-[80ch] [&>ul]:max-w-none [&>ul]:mt-4 [&>ul]:mb-0 [&>p]:mt-4 [&>p]:mb-0">
+            <Content />
+          </div>
         </div>
-      </div>
-    </li>
-  ))}
-</ol>
+      </li>
+    ))}
+  </ol>
+</div>
 
 <script>
   import { formatDuration } from "../lib/duration";

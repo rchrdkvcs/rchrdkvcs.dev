@@ -1,13 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
-import Button from "./Button.astro";
 import Logo from "./Logo.astro";
+import { getProfile } from "../lib/content";
 
-interface Props {
-  email: string;
-}
-
-const { email } = Astro.props;
+const profile = await getProfile();
+const contact = `mailto:${profile.email}`;
 
 const nav = [
   { label: "home", href: "/" },
@@ -16,93 +13,282 @@ const nav = [
   { label: "experiences", href: "/experiences/" },
 ];
 
+const socials = [
+  { label: "GitHub", href: profile.github },
+  { label: "X", href: profile.twitter },
+  { label: "LinkedIn", href: profile.linkedin },
+].filter((s) => !!s.href);
+
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => {
   const target = href.replace(/\/$/, "") || "/";
   return target === "/" ? path === "/" : path === target || path.startsWith(`${target}/`);
 };
-
-const link =
-  "relative flex items-center gap-1.5 font-medium text-sm px-2.5 py-1.5 transition-colors focus:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-primary before:absolute before:z-[-1]";
-const active = "text-primary before:bg-elevated/75 before:border before:border-default";
-const inactive = "text-muted hover:text-highlighted";
 ---
 
-<header class="border-b border-black h-(--ui-header-height) sticky top-0 z-50 bg-default">
-  <div class="w-full max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 h-full">
-    <div class="lg:flex-1 flex items-center gap-1.5">
-      <a href="/" aria-label="Home" class="shrink-0 focus-visible:outline-primary">
-        <Logo class="size-12" />
-      </a>
-    </div>
-
-    <nav aria-label="Main" class="hidden lg:flex">
-      <ul class="isolate flex items-center">
-        {nav.map((item) => (
-          <li class="py-2">
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              class:list={[link, "before:inset-x-px before:inset-y-0", isActive(item.href) ? active : inactive]}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <div class="flex items-center justify-end lg:flex-1 gap-1.5">
-      <Button href={`mailto:${email}`} label="Contact me" icon="hugeicons:mail-01" />
-      <button
-        type="button"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-toggle
-        class="group inline-flex items-center p-1.5 -me-1.5 text-default hover:bg-elevated focus:outline-none focus-visible:bg-elevated cursor-pointer lg:hidden"
-      >
-        <Icon name="lucide:menu" class="size-5 group-aria-expanded:hidden" aria-hidden="true" />
-        <Icon name="lucide:x" class="size-5 hidden group-aria-expanded:block" aria-hidden="true" />
-      </button>
-    </div>
-  </div>
-
+<header
+  data-header
+  data-tone-inverted
+  class="site-header fixed inset-x-0 top-3 z-50 pointer-events-none text-inverted"
+>
   <nav
     id="mobile-menu"
     aria-label="Main"
     hidden
-    class="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-var(--ui-header-height))] overflow-y-auto bg-default border-t border-black px-4 sm:px-6 py-4"
+    class="menu lg:hidden fixed inset-0 isolate overflow-y-auto pointer-events-auto"
   >
-    <ul class="isolate flex flex-col">
-      {nav.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? "page" : undefined}
-            class:list={[link, "before:inset-y-px before:inset-x-0", isActive(item.href) ? active : inactive]}
-          >
-            {item.label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="container-page min-h-full flex flex-col justify-between gap-12 pt-28 pb-8">
+      <ul class="flex flex-col">
+        {nav.map((item, i) => (
+          <li class="overflow-clip" style={`--i: ${i}`}>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              class="menu-link flex items-end w-fit font-bold leading-[1.2] tracking-[-0.06em] text-[clamp(2.5rem,14.5vw,7rem)] text-white"
+            >
+              {item.label}
+              {isActive(item.href) && <span class="size-[0.15em] mb-[0.27em] ms-[0.08em] bg-accent" aria-hidden="true" />}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="menu-foot flex flex-wrap gap-x-6 gap-y-3 border-t border-white/25 pt-6 font-medium">
+        <a href={contact} class="w-full">{profile.email}</a>
+        {socials.map((s) => (
+          <a href={s.href} target="_blank" rel="noopener noreferrer" class="underline decoration-white/40 underline-offset-4">{s.label}</a>
+        ))}
+      </div>
+    </div>
   </nav>
+
+  <div class="container-page">
+    <div data-bar class="bar relative isolate flex h-14 items-stretch justify-between bg-inverted pointer-events-auto">
+      <a href="/" aria-label="Home" class="bar-start logo-link grid place-items-center w-20 border-e border-white/20">
+        <Logo class="w-12 h-auto text-white!" />
+      </a>
+
+      <div data-nav class="absolute inset-y-0 start-1/2 -translate-x-1/2 hidden lg:block">
+        <nav aria-label="Main" class="h-full">
+          <ul class="flex h-full">
+            {nav.map((item) => (
+              <li class="contents">
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  class="nav-link flex items-center px-6 text-sm font-medium"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <canvas data-nav-canvas aria-hidden="true" class="absolute inset-0 size-full pointer-events-none mix-blend-difference"></canvas>
+      </div>
+
+      <div class="bar-end flex">
+        <a
+          href={contact}
+          data-pixel-contact
+          style="--pixel-fill: white"
+          class="relative isolate flex items-center gap-2.5 px-5 text-sm font-semibold bg-accent text-white transition-colors duration-150 data-filled:text-black"
+        >
+          <Icon name="pixelarticons:mail-sharp" class="size-6 shrink-0" aria-hidden="true" />
+          Contact me
+        </a>
+        <button
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+          class="menu-toggle grid place-items-center w-14 cursor-pointer lg:hidden"
+        >
+          <span class="grid grid-cols-3 gap-[3px]" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => <span class="size-[5px] bg-current" style={`--i: ${i}`} />)}
+          </span>
+        </button>
+      </div>
+
+      <div class="scroll-pixels" aria-hidden="true"><div></div></div>
+    </div>
+  </div>
 </header>
 
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  const menu = document.getElementById("mobile-menu");
+  import { startNavHighlight } from "../lib/nav-highlight";
+  import { attachPixelFill, createPixelFill } from "../lib/pixel-fill";
+
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const bar = header.querySelector<HTMLElement>("[data-bar]")!;
+  const nav = header.querySelector<HTMLElement>("[data-nav]")!;
+  const [start, end] = bar.querySelectorAll<HTMLElement>(".bar-start, .bar-end");
+  const desktop = matchMedia("(min-width: 64rem)");
+
+  startNavHighlight(nav, nav.querySelector("canvas")!, { storageKey: "nav-highlight" });
+  attachPixelFill(header.querySelector<HTMLElement>("[data-pixel-contact]")!);
+
+  // Compact bar: how far each end slides in to meet the navigation.
+  const GAP = 12;
+  const measure = () => {
+    const left = (bar.offsetWidth - nav.offsetWidth) / 2;
+    const slide = (width: number) => (desktop.matches ? Math.max(0, left - width - GAP) : 0);
+    bar.style.setProperty("--slide-start", `${slide(start.offsetWidth)}px`);
+    bar.style.setProperty("--slide-end", `${slide(end.offsetWidth)}px`);
+    bar.style.setProperty("--end-width", `${end.offsetWidth}px`);
+  };
+  const compact = () => header.toggleAttribute("data-compact", scrollY > 80);
+  new ResizeObserver(measure).observe(bar);
+  document.fonts.ready.then(measure);
+  addEventListener("scroll", compact, { passive: true });
+  measure();
+  compact();
+
+  const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+  const menu = document.getElementById("mobile-menu")!;
+  const pixels = createPixelFill(menu, {
+    size: 32,
+    enter: 420,
+    leave: 260,
+    onCleared: () => (menu.hidden = true),
+  });
 
   const setOpen = (open: boolean) => {
-    if (!toggle || !menu) return;
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    menu.hidden = !open;
+    if (open === (toggle.ariaExpanded === "true")) return;
+    toggle.ariaExpanded = String(open);
+    toggle.ariaLabel = open ? "Close menu" : "Open menu";
     document.body.classList.toggle("overflow-hidden", open);
+    document.querySelectorAll<HTMLElement>("main, body > footer").forEach((el) => (el.inert = open));
+    header.toggleAttribute("data-menu-open", open);
+    if (!open) return pixels.clear();
+    menu.hidden = false;
+    const { left, top, width, height } = toggle.getBoundingClientRect();
+    pixels.fill(left + width / 2, top + height / 2);
   };
 
-  toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
-  document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
-  matchMedia("(min-width: 64rem)").addEventListener("change", (e) => e.matches && setOpen(false));
+  toggle.addEventListener("click", () => setOpen(toggle.ariaExpanded !== "true"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || toggle.ariaExpanded !== "true") return;
+    setOpen(false);
+    toggle.focus();
+  });
+  desktop.addEventListener("change", (e) => e.matches && setOpen(false));
 </script>
+
+<style>
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  /* Clipping instead of resizing: the bar contracts without any layout work. */
+  .bar {
+    clip-path: inset(0);
+    border-block: 1px solid rgb(255 255 255 / 0.2);
+    transition: clip-path 600ms var(--ease-out);
+  }
+  .bar-start,
+  .bar-end {
+    transition: transform 600ms var(--ease-out);
+  }
+  [data-compact] .bar {
+    clip-path: inset(0 var(--slide-end, 0px) 0 var(--slide-start, 0px));
+  }
+  [data-compact] .bar-start {
+    transform: translateX(var(--slide-start, 0px));
+  }
+  [data-compact] .bar-end {
+    transform: translateX(calc(var(--slide-end, 0px) * -1));
+  }
+
+  /* Without the script, the current page still gets its block. */
+  :global(html:not(.js)) .nav-link[aria-current] {
+    background: white;
+    color: black;
+  }
+  .nav-link:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* The two blue squares of the logo hop when the mouse gets there. */
+  .logo-link :global([data-dot]) {
+    transition: transform 260ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .logo-link:hover :global([data-dot="start"]) {
+      transform: translateY(-100px);
+    }
+    .logo-link:hover :global([data-dot="end"]) {
+      transform: translateY(-228px);
+      transition-delay: 40ms;
+    }
+  }
+
+  /* Reading progress: squares line up until they reach the blue contact block. */
+  .scroll-pixels {
+    position: absolute;
+    bottom: 0;
+    inset-inline: var(--slide-start, 0px) calc(var(--slide-end, 0px) + var(--end-width, 0px));
+    height: 4px;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, black 4px, transparent 4px);
+    mask-size: 7px 100%;
+  }
+  .scroll-pixels > div {
+    height: 100%;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-pixels > div {
+      /* Through a variable, see .track in global.css. */
+      --timeline: scroll(root block);
+      animation: scroll-pixels linear both;
+      animation-timeline: var(--timeline);
+    }
+  }
+  @keyframes scroll-pixels {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Nine dots; the four on the sides leave to draw a cross. */
+  .menu-toggle span > span {
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+  [data-menu-open] .menu-toggle span > span:nth-child(even) {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .menu-link {
+    transform: translateY(105%);
+    transition: transform 200ms var(--ease-out);
+  }
+  .menu-foot {
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  [data-menu-open] .menu-link {
+    transform: none;
+    transition-duration: 700ms;
+    transition-delay: calc(var(--i) * 55ms + 160ms);
+  }
+  [data-menu-open] .menu-foot {
+    opacity: 1;
+    transition: opacity 400ms 420ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .bar-start,
+    .bar-end,
+    .menu-link,
+    .menu-toggle span > span {
+      transition: none !important;
+    }
+  }
+</style>

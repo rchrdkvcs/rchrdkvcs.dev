@@ -1,0 +1,112 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import ProjectIcon from "./ProjectIcon.astro";
+import ProjectLinks from "./ProjectLinks.astro";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="relative" data-project-index>
+  <ul class="border-t border-primary">
+    {projects.map((project) => {
+      const { id, data } = project;
+      return (
+        <li
+          data-pixel-fill
+          data-project={id}
+          class="group relative isolate border-b border-primary py-6 lg:py-7 lg:px-5 grid gap-x-8 gap-y-3 items-center grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_18rem_5.5rem] transition-colors duration-150 data-filled:text-inverted"
+        >
+          <div class="flex items-center gap-4">
+            <ProjectIcon project={project} class="size-11" />
+            <h2
+              class="min-w-0 text-2xl sm:text-3xl font-bold tracking-[-0.05em] wrap-anywhere"
+              style={`view-transition-name: project-${id}`}
+            >
+              <a href={`/projects/${id}/`} class="after:absolute after:inset-0">
+                {data.name}
+              </a>
+            </h2>
+          </div>
+          <p class="max-lg:order-last max-lg:col-span-full text-sm/6 text-pretty lg:line-clamp-3 opacity-85">{data.description}</p>
+          <div class="relative z-1 lg:col-start-4 justify-self-end -me-2 lg:me-0">
+            <ProjectLinks project={project} />
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+
+  <div data-preview aria-hidden="true" class="preview hidden lg:block absolute top-0 end-35 w-72 pointer-events-none z-10">
+    {projects.map(({ id, data }) => data.cover && (
+      <Image
+        src={data.cover}
+        alt=""
+        width={576}
+        height={360}
+        fit="cover"
+        position="left top"
+        data-cover={id}
+        class="absolute inset-0 w-full aspect-16/10 -translate-y-1/2 object-cover object-top-left bg-inverted ring ring-elevated"
+      />
+    ))}
+  </div>
+</div>
+
+<style>
+  .preview img {
+    clip-path: inset(50% 0);
+    transition: clip-path 220ms var(--ease-out);
+  }
+  .preview img[data-active] {
+    clip-path: inset(-1px);
+    transition-duration: 380ms;
+    z-index: 1;
+  }
+</style>
+
+<script>
+  import { attachPixelFill } from "../lib/pixel-fill";
+
+  const root = document.querySelector<HTMLElement>("[data-project-index]")!;
+  const preview = root.querySelector<HTMLElement>("[data-preview]")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let y = 0;
+  let target = 0;
+  let frame = 0;
+  let last = 0;
+
+  const show = (id?: string) => {
+    preview.querySelectorAll<HTMLElement>("[data-cover]").forEach((image) => {
+      image.toggleAttribute("data-active", image.dataset.cover === id);
+    });
+  };
+
+  const follow = (now: number) => {
+    y += (target - y) * (1 - Math.exp(-(now - last) / 90));
+    last = now;
+    preview.style.transform = `translateY(${y}px)`;
+    frame = Math.abs(target - y) > 0.5 ? requestAnimationFrame(follow) : 0;
+  };
+
+  root.querySelectorAll<HTMLElement>("[data-project]").forEach((row) => {
+    attachPixelFill(row);
+    row.addEventListener("pointerenter", () => {
+      const idle = !preview.querySelector("[data-active]");
+      target = row.offsetTop + row.offsetHeight / 2;
+      show(row.dataset.project);
+      if (idle || still.matches) {
+        y = target;
+        preview.style.transform = `translateY(${y}px)`;
+      } else if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(follow);
+      }
+    });
+  });
+  root.addEventListener("pointerleave", () => show());
+</script>

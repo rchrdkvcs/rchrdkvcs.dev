@@ -1,0 +1,67 @@
+---
+import { Icon } from "astro-icon/components";
+import { formatMonth, getCertifications } from "../lib/content";
+
+const certifications = await getCertifications();
+---
+
+<ul class="flex flex-col gap-6">
+  {certifications.map(({ data: { name, title, description, glyph, date, expires, score, url } }) => (
+    <li data-reveal class="flex flex-col lg:flex-row border border-primary bg-elevated">
+      <div class="shrink-0 grid place-items-center bg-accent text-white max-lg:h-28 lg:w-52 xl:w-60">
+        <Icon name={glyph} class="size-16 lg:size-32" aria-hidden="true" />
+      </div>
+      <div class="flex-1 grid content-center xl:grid-cols-2 gap-x-12 gap-y-5 items-center p-5 sm:p-8 lg:p-10">
+        <div>
+          <h3 class="font-bold text-4xl sm:text-5xl tracking-[-0.05em] text-highlighted">{name}</h3>
+          <p class="mt-2 text-base font-medium text-toned">{title}</p>
+        </div>
+        <div>
+          <p class="text-base/7 text-muted text-pretty max-w-[52ch]">{description}</p>
+          {date && (
+            <p class="mt-3 text-sm font-medium text-toned">
+              Issued <time datetime={date.toISOString().slice(0, 7)}>{formatMonth(date)}</time>
+              {expires && (
+                <Fragment>
+                  {" · "}Valid until <time datetime={expires.toISOString().slice(0, 7)}>{formatMonth(expires)}</time>
+                </Fragment>
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+      {score && (
+        <div class="shrink-0 flex flex-col justify-center gap-4 lg:w-64 p-5 sm:p-8 lg:p-6 bg-inverted text-inverted">
+          <p class="font-bold text-5xl lg:text-6xl leading-none tracking-[-0.06em]">
+            {score.value}
+            <span class="ms-1 text-base font-medium tracking-normal opacity-70">/ {score.max}</span>
+          </p>
+          <div class="flex gap-1" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, i) => (
+              <span class:list={["size-3 lg:size-4", (i + 0.5) / 10 < score.value / score.max ? "bg-accent" : "bg-white/20"]} />
+            ))}
+          </div>
+        </div>
+      )}
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-certificate
+          style="--pixel-fill: var(--color-accent)"
+          class="relative isolate shrink-0 flex lg:flex-col justify-between gap-8 lg:w-48 p-5 lg:p-6 bg-inverted text-inverted font-medium"
+        >
+          <Icon name="pixel/arrow-up-right" class="size-9" aria-hidden="true" />
+          View certificate
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { attachPixelFill } from "../lib/pixel-fill";
+
+  document.querySelectorAll<HTMLElement>("[data-certificate]").forEach(attachPixelFill);
+</script>
