@@ -35,17 +35,42 @@ const skills = defineCollection({
   }),
 });
 
+const certifications = defineCollection({
+  // Display order follows the order of entries in the file.
+  loader: file("src/content/certifications.json", {
+    parser: (text) => JSON.parse(text).map((item: object, order: number) => ({ ...item, order })),
+  }),
+  schema: z.object({
+    order: z.number(),
+    name: z.string(),
+    title: z.string(),
+    description: z.string(),
+    glyph: z.string().default("pixelarticons:trophy-sharp"),
+    date: z.coerce.date().optional(),
+    expires: z.coerce.date().optional(),
+    score: z.object({ value: z.number(), max: z.number() }).optional(),
+    // Public page that proves the certificate.
+    url: z.url().optional(),
+  }),
+});
+
 const projects = defineCollection({
   loader: glob({ pattern: "*.md", base: "src/content/projects" }),
-  schema: z.object({
-    name: z.string(),
-    description: z.string(),
-    tags: z.array(z.string()).default([]),
-    github: z.url().optional(),
-    demo: z.url().optional(),
-    order: z.number().default(999),
-    draft: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      description: z.string(),
+      // Screenshot used in project lists.
+      cover: image().optional(),
+      // The project's own logo or favicon. Without one, `glyph` names an icon set entry.
+      icon: image().optional(),
+      glyph: z.string().default("pixelarticons:box"),
+      tags: z.array(z.string()).default([]),
+      github: z.url().optional(),
+      demo: z.url().optional(),
+      order: z.number().default(999),
+      draft: z.boolean().default(false),
+    }),
 });
 
 const experiences = defineCollection({
@@ -61,4 +86,4 @@ const experiences = defineCollection({
     }),
 });
 
-export const collections = { profile, skills, projects, experiences };
+export const collections = { profile, skills, certifications, projects, experiences };

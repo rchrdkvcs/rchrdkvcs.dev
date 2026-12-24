@@ -27,17 +27,17 @@ const {
 
 const variants = {
   solid:
-    "text-inverted bg-primary hover:bg-primary/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+    "text-inverted bg-primary hover:bg-accent hover:text-white",
   outline:
-    "ring ring-inset ring-primary/50 text-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary",
-  ghost: "text-primary hover:bg-primary/10 focus-visible:bg-primary/10",
-  neutral: "text-default hover:bg-elevated focus-visible:bg-elevated",
+    "ring ring-inset ring-primary text-primary hover:bg-primary hover:text-inverted",
+  ghost: "text-current hover:bg-current/10",
+  neutral: "text-current ring ring-inset ring-current/30 hover:bg-white hover:text-black",
 };
 
 const sizes = {
-  md: { label: "px-2.5 py-1.5 text-sm gap-1.5", iconOnly: "p-1.5", icon: "size-5" },
-  lg: { label: "px-3 py-2 text-sm gap-2", iconOnly: "p-2", icon: "size-5" },
-  xl: { label: "px-3 py-2 text-base gap-2", iconOnly: "p-2", icon: "size-6" },
+  md: { label: "px-2.5 py-1.5 text-sm gap-1.5", iconOnly: "p-1.5", icon: "size-6" },
+  lg: { label: "px-3 py-2 text-sm gap-2", iconOnly: "p-2", icon: "size-6" },
+  xl: { label: "px-4 py-3 text-base gap-2.5", iconOnly: "p-3", icon: "size-6" },
 };
 
 const s = sizes[size];
@@ -51,7 +51,7 @@ const s = sizes[size];
   target={external ? "_blank" : undefined}
   rel={external ? "noopener noreferrer" : undefined}
   class:list={[
-    "relative font-medium inline-flex items-center transition-colors cursor-pointer focus:outline-none",
+    "relative font-medium inline-flex items-center transition-[color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer",
     variants[variant],
     label ? s.label : s.iconOnly,
     className,

@@ -1,32 +1,41 @@
 ---
 name: "JFUV"
-description: "Member of Just Fucking Use Vue, an open-source community organization dedicated to promoting Vue.js, Nuxt, and Nuxt UI through curated websites and a collaborative blog."
-tags: ["Vue", "Nuxt", "Nuxt UI", "Open Source"]
+description: "A community organization that promotes Vue, Nuxt and Nuxt UI with small opinionated websites. I am a member, not its creator."
+cover: "./images/just-fucking-use-vue-1.webp"
+glyph: "pixelarticons:megaphone-sharp"
+tags: ["Vue", "Nuxt", "Nuxt UI", "Open Source", "Community"]
 github: "https://github.com/Just-Fucking-Use-Vue-js"
 demo: "https://justfuckingusevuejs.com/"
 order: 7
 ---
 
-## Not My Project — But I'm Part of It
+![justfuckingusenuxt.com home page](./images/just-fucking-use-vue-1.webp)
 
-Just Fucking Use Vue.js is a community-driven open-source organization. I'm a member, not the creator. The org exists to promote the Vue.js ecosystem through well-crafted websites and learning content.
+## Context
 
-The idea is simple: Vue.js is an outstanding framework that often gets overlooked in favor of alternatives for non-technical reasons. This organization aims to change that.
+Just Fucking Use Vue.js is an open source organization created in January 2026 by Estéban Soubiran. I am a public member of it. I did not create it, and the sites shown here are the work of its maintainer and contributors.
 
-## The Organization's Projects
+Its starting point is that Vue is often left out of technology choices for reasons that have little to do with the framework itself. The organization answers with websites in the tone of [motherfuckingwebsite.com](https://motherfuckingwebsite.com/), and with learning material.
 
-> **justfuckingusevuejs.com** — The main site. A love letter to Vue.js and why you should be using it. _8 stars._
+## What's inside
 
-> **blog.justfuckingusevuejs.com** — A collaborative blog focused on producing high-quality Vue.js and Nuxt learning material. Open to contributions from all skill levels. _10 stars._
+- **justfuckingusevuejs.com** explains Vue on a single page, with code and live examples
+- **justfuckingusenuxt.com** makes the case for Nuxt: conventions, modules, and when to use it
+- **justfuckingusenuxtui.com** is online as a placeholder for now
+- **The blog** is an open repository for Vue and Nuxt articles written by the community. It has no published article yet
 
-> **justfuckingusenuxt.com** — Dedicated to making the case for Nuxt as the default choice for Vue.js applications. _5 stars._
+![The modules section of justfuckingusenuxt.com](./images/just-fucking-use-vue-2.webp)
 
-> **justfuckingusenuxtui.com** — A showcase for Nuxt UI, demonstrating why it's a compelling component library. _6 stars, 1 fork._
+## Content first
 
-## Why I Joined
+The sites are Nuxt applications whose pages are Markdown files rendered by Nuxt Content, with Vue components placed inside the text. On the Vue page, a code sample is followed by the running component it describes. Correcting an explanation only takes an edit to a Markdown file, which keeps contributions accessible to beginners.
 
-The organization's philosophy resonates with me. I build almost everything with Vue and Nuxt, and I believe the ecosystem deserves more visibility. Being part of a community that actively works on that — through code, not just opinions — is valuable.
+![justfuckingusevuejs.com: a code sample and the component it renders](./images/just-fucking-use-vue-3.webp)
 
-## The Blog's Approach
+## Why I joined
 
-What makes the blog stand out is its focus on **high-efficiency learning material**. The content isn't optimized for clicks — it's structured for actual understanding, with real-world examples and practical use cases. Contributors are credited as authors and can promote their work freely.
+I build most of my projects with Vue and Nuxt, and I would like more teams to consider them. The blog also defends an idea I agree with: articles should guide the reader with real use cases instead of chasing clicks.
+
+## Stack
+
+Vue, Nuxt 4, Nuxt Content, Nuxt UI and Tailwind CSS 4.

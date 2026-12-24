@@ -1,31 +1,44 @@
 ---
 name: "Ox Lib Reskin"
-description: "A custom UI reskin for the ox_lib FiveM resource, providing a modern and clean redesign of menus, notifications, and context panels for roleplay servers."
-tags: ["TypeScript", "React", "FiveM", "Lua"]
+description: "A redesigned interface for ox_lib, a UI library for FiveM servers: menus, dialogs, notifications and progress bars, installed by replacing one folder."
+cover: "./images/ox-lib-reskin-1.webp"
+glyph: "pixelarticons:gamepad-sharp"
+tags: ["React", "TypeScript", "Mantine", "Vite", "FiveM"]
 github: "https://github.com/rchrdkvcs/ox-lib-reskin"
 order: 17
 ---
 
-## 5 Stars, 1 Fork
+## Context
 
-My most popular repo by the numbers. ox_lib is one of the most widely used UI libraries in the FiveM ecosystem, and this reskin gives it a facelift that server owners have been looking for.
+ox_lib gives FiveM scripts a shared set of interface components, so servers that rely on it tend to look alike. This project restyles the whole set without touching the scripts that call it. Some per-call options, such as notification position, give way to one consistent look.
 
-## What It Replaces
+![List menu, radial menu, progress bar, notification and key hint on a dark backdrop](./images/ox-lib-reskin-1.webp)
 
-The default ox_lib UI is functional but generic. This reskin overhauls:
+## What's inside
 
-- **Menus** — Better visual hierarchy, improved contrast, modern look
-- **Notifications** — Cleaner animation and styling
-- **Context panels** — Proper spacing, better typography
+- List, context and radial menus
+- Input and alert dialogs
+- Notifications, progress bar and progress circle
+- Skill check and key hints
 
-## Drop-In Install
+They share dark translucent panels, rounded corners and a single orange accent.
 
-No configuration, no code changes. Download the build, drop it into your ox_lib folder, restart the server. That simplicity is intentional — FiveM server owners aren't always developers, and the install process should reflect that.
+![Garage context menu with vehicle details on hover and stacked notifications](./images/ox-lib-reskin-2.webp)
 
-## The Overflow Fix
+## A drop-in build
 
-One of the most requested fixes: the default ox_lib menus could overflow the screen with long lists. The reskin caps menu height at 60vh with a scrollable container. Small detail, but it was the #1 complaint from users.
+The game displays this interface as a web page and talks to it through messages. The reskin keeps the same message names and data, which is why only the front end has to be replaced. Server owners are not always developers, so the compiled `build` folder is committed to the repository:
 
-## Versioning
+```text
+1. Download the latest release
+2. Replace the build folder of ox_lib with the new one
+3. Restart the server
+```
 
-The project follows semantic versioning with proper release branches (`release/v1.0.1`, `release/v1.0.2`), making it easy for server owners to track what changed between updates.
+Versions 1.0.1 and 1.0.2 fixed long menus running off the screen. They now stop at 60% of the window height and scroll.
+
+![Input dialog with text, select, number, time, slider and checkbox fields](./images/ox-lib-reskin-3.webp)
+
+## Stack
+
+React 18, TypeScript, Mantine 5, Framer Motion and Vite. In development, the page runs in a normal browser with a drawer that triggers each component with sample data, so I can work on it without starting the game.

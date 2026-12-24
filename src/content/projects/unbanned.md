@@ -1,32 +1,49 @@
 ---
 name: "Unbanned"
-description: "A ban appeal platform for Discord communities: banned members file an appeal, and the moderation team reviews, discusses and decides it with a Discord bot keeping both sides informed."
-tags: ["AdonisJS", "Vue", "Inertia.js", "TypeScript", "Discord", "PostgreSQL", "Docker"]
+description: "A ban appeal platform for Discord communities: banned members ask for a review, and the moderation team discusses and decides it in one place."
+cover: "./images/unbanned-1.webp"
+icon: "./icons/unbanned.svg"
+tags: ["AdonisJS", "Vue 3", "Inertia.js", "TypeScript", "Discord", "PostgreSQL", "Docker"]
 order: 3
 ---
 
 ## Context
 
-On Discord, a ban is usually final: the banned member has no way to ask for a second look, and moderators end up handling appeals in DMs or scattered forms. Unbanned gives each community a proper appeal process, connected to Discord itself.
+A banned Discord member has no built-in way to ask for a second look. Appeals land in private messages or in forms that nobody follows up. Unbanned gives each community a proper process, tied to its Discord roles, so nobody has to create another account.
 
-![Reviewer queue with claimed and unclaimed appeals](./images/unbanned-1.png)
+![Review queue with claimed, unclaimed and overdue appeals](./images/unbanned-1.webp)
 
-## How it works
+## What's inside
 
-- A banned member signs in with Discord, reads the server's appeal instructions, and files an appeal
-- Reviewers, chosen by Discord role, see pending appeals with the ban author and reason pulled from the audit log
-- A reviewer claims an appeal so the team does not handle it twice; the claim expires after 30 minutes of inactivity
-- Internal notes stay with the staff, while the decision always comes with a public response, optionally started from a response template
-- An accepted appeal lifts the ban on Discord, and the bot notifies the member
+- A review queue with waiting times, member history and overdue appeals
+- Claims, so two reviewers do not handle the same appeal; they lapse after 30 minutes without activity
+- One page per appeal: the ban, earlier sanctions, internal notes and the decision
+- Response templates, staff notifications on Discord and statistics
+- Warnings imported from other moderation bots
 
-![Appeal detail with ban context and the decision panel](./images/unbanned-2.png)
+![Appeal page with the member's request, the ban details and the decision panel](./images/unbanned-2.webp)
 
-![Banned member filing an appeal](./images/unbanned-3.png)
+Every decision comes with a written answer for the member. Internal notes and the name of the moderator who banned them stay with the staff.
 
-## Built for real communities
+![Decision dialog with the public response to the member](./images/unbanned-3.webp)
 
-Server managers configure everything from their Discord permissions: no separate accounts. Managers can suspend a reviewer's access without touching their Discord roles. Platform administrators monitor technical health without seeing private appeal content. Personal data processing, retention periods, backups and restore procedures are documented.
+## Deciding is not unbanning
+
+Accepting an appeal and lifting the ban are two separate records. Discord can be down or refuse the call, and that must not undo a decision. The unban is queued in PostgreSQL in the same transaction as the decision, then a worker runs it and retries:
+
+```text
+decision + unban job   (one transaction)
+        |
+        v
+     worker -> Discord -> ban lifted
+        ^         |
+        +- retry -+
+```
+
+It also means there is no extra queue server to run.
+
+![Banned member writing an appeal](./images/unbanned-4.webp)
 
 ## Stack
 
-AdonisJS, Inertia.js, Vue 3, TypeScript, Tailwind CSS 4 and PostgreSQL, with a background job worker and a Discord gateway process. Released as a Docker image, with unit, functional and browser tests in CI.
+AdonisJS 7, Inertia.js, Vue 3, TypeScript, Tailwind CSS 4, shadcn-vue, discord.js and PostgreSQL. It ships as a Docker image, with unit, functional and browser tests.

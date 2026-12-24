@@ -3,17 +3,24 @@ interface Props {
   title: string;
   description?: string;
   id?: string;
+  /** Pages dedicated to one section use it as their main heading. */
+  level?: "h1" | "h2";
 }
 
-const { title, description, id } = Astro.props;
+const { title, description, id, level: Heading = "h2" } = Astro.props;
 ---
 
-<section id={id} class="relative isolate scroll-mt-(--ui-header-height)">
-  <div class="w-full max-w-(--ui-container) mx-auto px-4 sm:px-6 lg:px-8 flex flex-col py-8 gap-8 sm:gap-16">
-    <div>
-      <h2 class="text-3xl sm:text-4xl lg:text-5xl text-pretty tracking-tight font-bold text-highlighted">{title}</h2>
-      {description && <p class="text-base sm:text-lg text-muted text-balance mt-6">{description}</p>}
-    </div>
-    <slot />
+<section id={id} class="relative container-page scroll-mt-(--ui-header-height) py-16 sm:py-24 flex flex-col gap-10 sm:gap-16">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-4">
+    <Heading
+      data-reveal="title"
+      class="-ms-[0.05em] text-[clamp(2.75rem,8.5vw,8rem)] leading-none tracking-[-0.06em] font-bold text-highlighted"
+    >
+      <span>{title}</span>
+    </Heading>
+    {description && (
+      <p data-reveal class="text-base sm:text-lg text-muted text-pretty max-w-[42ch]">{description}</p>
+    )}
   </div>
+  <slot />
 </section>

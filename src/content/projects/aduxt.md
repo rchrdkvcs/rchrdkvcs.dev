@@ -1,60 +1,46 @@
 ---
 name: "Aduxt"
-description: "A CLI scaffolding tool for creating fullstack monorepos with AdonisJS and Nuxt, featuring type-safe API communication via Tuyau and Bun as package manager."
-tags: ["AdonisJS", "Nuxt", "Bun", "Tuyau", "Open Source"]
+description: "A command-line tool that creates a monorepo with an AdonisJS API, a Nuxt frontend and a PostgreSQL setup, ready to start with Bun."
+cover: "./images/aduxt-1.webp"
+glyph: "pixelarticons:terminal-sharp"
+tags: ["AdonisJS", "Nuxt", "TypeScript", "Bun", "CLI", "Open Source"]
 github: "https://github.com/rchrdkvcs/create-aduxt"
 demo: "https://www.npmjs.com/package/create-aduxt"
 order: 10
 ---
 
-## One Command
+![Creating a project with npm create aduxt](./images/aduxt-1.webp)
+
+## Context
+
+I often start projects with the same base: an AdonisJS API, a Nuxt frontend and PostgreSQL. Connecting them by hand takes time and is the same work every time. I put that base in a template and published it on npm. The first version of Gitify started from it.
+
+## What's inside
+
+You need Bun installed, then two commands:
 
 ```bash
-npm create aduxt@latest
+npm create aduxt@latest my-app
+cd my-app && bun dev
 ```
 
-That's it. You get a production-ready monorepo with AdonisJS 6 (backend), Nuxt 4 (frontend), Tuyau (type-safe API calls), PostgreSQL, Docker, and auth — all wired up and ready to `bun run dev`.
+The result is a monorepo with both apps:
 
-## Why I Built This
-
-I kept setting up the same stack: AdonisJS + Nuxt + Tuyau + Docker. Every time, it was an hour of boilerplate before writing a single line of business logic. Create Aduxt is that hour, packaged into a scaffold.
-
-## What You Get
-
-```
-aduxt/
-├── api/                  # AdonisJS 6
-│   ├── app/auth/         # Auth module (ready to go)
-│   ├── database/         # Migrations
-│   └── start/routes.ts   # Routes → Tuyau types
-│
-├── web/                  # Nuxt 4
-│   ├── app/pages/        # File-based routing
-│   ├── app/plugins/      # Tuyau plugin
-│   └── app/composables/  # Vue composables
-│
-├── Dockerfile            # Multi-stage build
-├── compose.yml           # Dev database
-└── package.json          # Bun workspaces
+```text
+my-app/
+├── apps/
+│   ├── api/            AdonisJS 6, Lucid, auth config
+│   └── web/            Nuxt 4, Nuxt UI, Tailwind CSS 4
+├── compose.dev.yaml    PostgreSQL for development
+└── package.json        Bun workspaces
 ```
 
-## The Type-Safety Chain
+The API comes with session and access token guards already configured. The user model, migrations and login routes are left to each project.
 
-This is the core selling point. Change a route in AdonisJS → run `node ace tuyau:generate` → the Nuxt frontend instantly knows about it. Full autocompletion, compile-time errors if you call a route that doesn't exist or pass the wrong types.
+## A small CLI
 
-```typescript
-// In Nuxt — fully typed, autocompleted
-const tuyau = useTuyau()
-const { data } = await tuyau.users.$get()
-```
+The tool is one JavaScript file with no dependencies. It copies the template, creates the `.env` files from their examples and runs `bun install`. Since the template is a plain folder in the repository, updating the starter means editing a normal project. Publishing a GitHub release sets the version and pushes the package to npm.
 
-## Works With Everything
+## Stack
 
-```bash
-bunx create-aduxt@latest    # Bun
-pnpm create aduxt@latest     # pnpm
-yarn create aduxt            # Yarn
-npm create aduxt@latest      # npm
-```
-
-I use this for most of my new projects now. Gitify, for example, was bootstrapped entirely with Create Aduxt.
+Node.js for the CLI, Bun for the generated workspace. The template uses AdonisJS 6, Nuxt 4, Nuxt UI 4, Tailwind CSS 4, PostgreSQL and Docker Compose.

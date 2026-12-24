@@ -2,40 +2,44 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 :root {
-  --ui-header-height: 4rem;
-  --ui-container: 80rem;
+  --ui-header-height: 5rem; /* Floating bar and the space around it */
+  --ui-container: 88rem;
 
-  --ui-primary: #111111;
+  --ui-bg: #b8b8b8;
+  --ui-bg-muted: #aaaaaa;
+  --ui-bg-elevated: #c9c9c9;
+  --ui-bg-inverted: #0d0d0d;
 
-  --ui-bg: #aaaaaa;
-  --ui-bg-muted: #999999;
-  --ui-bg-elevated: #bfbfbf;
-  --ui-bg-accented: #8c8c8c;
-  --ui-bg-inverted: #333333;
-
-  --ui-text-dimmed: #525252;
   --ui-text-muted: #333333;
-  --ui-text-toned: #222222;
   --ui-text: #111111;
-  --ui-text-highlighted: #000000;
   --ui-text-inverted: #e5e5e5;
 
-  --ui-border: var(--color-slate-800);
-  --ui-border-muted: var(--color-slate-700);
-  --ui-border-accented: var(--color-slate-700);
+  --ui-border: rgb(17 17 17 / 0.28);
+  --ui-border-muted: rgb(17 17 17 / 0.28);
 }
 
 @theme {
   --font-sans: "JetBrains Mono Variable", ui-monospace, monospace;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
   /* Single-role tokens: safe as theme colors (support opacity modifiers). */
   --color-primary: #111111;
-  --color-elevated: #bfbfbf;
-  --color-accented: #8c8c8c;
-  --color-dimmed: #525252;
+  --color-elevated: #c9c9c9;
   --color-toned: #222222;
   --color-highlighted: #000000;
+  --color-accent: #0f53ff;
+}
+
+/* Arrows, box drawing and symbols, which the packaged font leaves to a fallback of another width. */
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  src: url("../assets/fonts/jetbrains-mono-symbols.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+2190, U+2192, U+2194-21FF, U+2300-23FF, U+2500-25FF, U+2700-27BF;
 }
 
 /* Tokens whose value differs between text / background / border. */
@@ -67,93 +71,315 @@
 @layer base {
   body {
     @apply bg-default text-default font-sans antialiased;
-    background-image: url("/images/textured_bg.png");
-    background-repeat: repeat;
+    background-image: url("/images/grain.png");
+  }
+  ::selection {
+    @apply bg-accent text-white;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  [data-tone-inverted] :focus-visible {
+    @apply outline-white;
   }
 }
 
+@utility container-page {
+  @apply mx-auto w-full max-w-(--ui-container) px-4 sm:px-6 lg:px-8;
+}
+
+@utility bg-grain {
+  background-color: var(--ui-bg);
+  background-image: url("/images/grain.png");
+}
+
 @layer components {
+  .prose > * {
+    @apply max-w-[72ch];
+  }
+  .prose > :is(h2, figure, pre, table, .figure-row, .code-block) {
+    max-width: none;
+  }
+  .prose > :first-child {
+    @apply mt-0;
+  }
   .prose p {
     @apply my-5 leading-7 text-pretty;
   }
-  .prose a:not(.heading-anchor) {
-    @apply text-primary font-medium border-b border-transparent transition-colors hover:border-primary;
+  .prose a {
+    @apply text-highlighted font-medium underline decoration-accent decoration-2 underline-offset-4 transition-colors duration-150 hover:bg-accent hover:text-white;
   }
   .prose strong {
     @apply font-bold text-highlighted;
   }
+  .prose :is(h2, h3, h4) {
+    @apply text-highlighted font-bold;
+    scroll-margin-top: calc(1.5rem + var(--ui-header-height));
+  }
   .prose h2 {
-    @apply relative text-2xl text-highlighted font-bold mt-12 mb-6;
-    scroll-margin-top: calc(48px + var(--ui-header-height));
+    @apply text-3xl sm:text-4xl tracking-[-0.05em] border-t border-primary mt-16 mb-6 pt-6;
+  }
+  .prose > h2:first-child {
+    @apply border-t-0 pt-0;
   }
   .prose h3 {
-    @apply relative text-xl text-highlighted font-bold mt-8 mb-3;
-    scroll-margin-top: calc(32px + var(--ui-header-height));
+    @apply text-xl tracking-tight mt-10 mb-3;
   }
   .prose h4 {
-    @apply relative text-lg text-highlighted font-bold mt-6 mb-2;
-    scroll-margin-top: calc(24px + var(--ui-header-height));
-  }
-  .prose .heading-anchor::before {
-    content: "#";
-    @apply absolute -ms-8 hidden lg:flex items-center justify-center size-6 text-sm bg-elevated text-muted opacity-0 transition;
-  }
-  .prose h2 .heading-anchor::before {
-    @apply top-1;
-  }
-  .prose h3 .heading-anchor::before,
-  .prose h4 .heading-anchor::before {
-    @apply top-0.5;
-  }
-  .prose .heading-anchor:hover::before,
-  .prose .heading-anchor:focus-visible::before {
-    @apply opacity-100;
+    @apply text-lg mt-6 mb-2;
   }
   .prose ul {
-    @apply list-disc ps-6 my-5;
+    @apply my-5;
   }
-  .prose ul ::marker {
-    color: var(--ui-border-accented);
+  .prose ul > li {
+    @apply relative ps-6;
+  }
+  .prose ul > li::before {
+    content: "";
+    @apply absolute start-0 top-[0.7em] size-1.5 bg-accent;
   }
   .prose ol {
     @apply list-decimal ps-6 my-5;
   }
+  .prose ol > li {
+    @apply ps-1.5;
+  }
   .prose ol ::marker {
-    color: var(--ui-text-muted);
+    @apply font-bold text-highlighted;
   }
   .prose li {
-    @apply my-1.5 ps-1.5 leading-7;
+    @apply my-2 leading-7;
   }
-  .prose li > ul,
-  .prose li > ol {
+  .prose li > :is(ul, ol) {
     @apply my-0;
   }
   .prose :not(pre) > code {
-    @apply px-1.5 py-0.5 text-sm font-mono font-medium inline-block border border-muted text-highlighted bg-muted;
+    @apply px-1.5 py-0.5 text-[0.9em] font-medium bg-elevated text-highlighted box-decoration-clone;
+  }
+
+  .code-block {
+    @apply my-8 bg-inverted text-inverted;
+  }
+  .code-bar {
+    @apply flex items-center justify-between ps-5 text-xs font-medium border-b border-white/20;
   }
   .prose pre {
-    @apply relative my-5 font-mono text-sm/6 border border-muted px-4 py-3 whitespace-pre-wrap break-words overflow-x-auto;
-    background-color: var(--ui-bg-muted) !important;
+    @apply my-8 p-5 text-sm/6 overflow-x-auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+    tab-size: 2;
   }
+  .prose .code-block pre {
+    @apply my-0;
+  }
+  /* The exact height of the glyphs: box drawings then join from line to line. */
+  .prose pre:is([data-language="text"], [data-language="plaintext"]) {
+    line-height: 1.32;
+    font-variant-ligatures: none;
+  }
+
+  .prose figure {
+    @apply my-10;
+  }
+  .prose figure img {
+    @apply w-auto h-auto max-w-full max-h-176 ring ring-primary;
+  }
+  .prose figcaption {
+    @apply mt-3 text-sm text-pretty max-w-[72ch];
+  }
+  .figure-row {
+    @apply my-10 grid grid-cols-2 sm:grid-cols-3 gap-4;
+  }
+  .figure-row figure {
+    @apply my-0;
+  }
+
   .prose blockquote {
-    @apply border-s-4 border-muted ps-4 italic my-5;
+    @apply border border-primary bg-elevated px-5 my-5;
   }
   .prose hr {
-    @apply border-t border-default my-12;
-  }
-  .prose img {
-    @apply w-full h-auto;
+    @apply border-t border-primary my-12;
   }
   .prose table {
-    @apply w-full border-separate border-spacing-0 my-5 block overflow-x-auto;
+    @apply w-full border-collapse my-8 block overflow-x-auto;
   }
-  .prose thead {
-    @apply bg-muted;
+  .prose :is(th, td) {
+    @apply py-3 pe-8 text-sm text-left align-top border-b border-primary;
   }
   .prose th {
-    @apply py-3 px-4 font-semibold text-sm text-left border-e border-b border-t border-muted first:border-s;
+    @apply font-bold text-highlighted;
   }
-  .prose td {
-    @apply py-3 px-4 text-sm text-left align-top border-e border-b border-muted first:border-s;
+}
+
+/* Scroll reveals. Gated on .js so the content never depends on the script. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.js [data-reveal="title"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 -0.2em 0);
+}
+.js [data-reveal="title"] > span {
+  display: block;
+  transform: translateY(115%);
+  transition: transform 900ms var(--ease-out);
+}
+.js [data-reveal].is-in,
+.js [data-reveal="title"].is-in > span {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero name: letters rise one after the other, then the logo's square lands. */
+.rise {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+.rise > * {
+  display: inline-block;
+  animation: rise 900ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 32ms + 120ms);
+}
+@keyframes rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+.land {
+  animation: land 520ms var(--ease-out) 700ms backwards;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-1.4em);
+  }
+}
+.settle {
+  animation: settle 700ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 380ms);
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Keeps the cover from flashing before the squares are in place. */
+.js [data-pixel-reveal]:not([data-revealing]) img {
+  opacity: 0;
+  animation: photo-fallback 1ms linear 4s forwards;
+}
+
+/* The canvas paints the portrait. The image only shows when it cannot. */
+.js .field-photo {
+  opacity: 0;
+  animation: photo-fallback 1ms linear 4s forwards;
+}
+.js [data-field-ready] .field-photo {
+  animation: none;
+}
+.js [data-field-failed] .field-photo {
+  opacity: 1;
+}
+@keyframes photo-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Featured projects pile up; each card recedes while the next one covers it. */
+@media (min-width: 64rem) and (min-height: 44rem) {
+  .stack > li {
+    position: sticky;
+    top: calc(var(--ui-header-height) + 1.5rem + var(--i) * 0.75rem);
+  }
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    @media (prefers-reduced-motion: no-preference) {
+      .stack {
+        timeline-scope: --card-1, --card-2, --card-3, --card-4, --card-5;
+      }
+      .stack > li {
+        view-timeline: var(--own) block;
+      }
+      .stack > li:not(:last-child) > article {
+        transform-origin: 50% 0;
+        animation: recede linear both;
+        animation-timeline: var(--next);
+        animation-range: entry 20% contain 0%;
+      }
+    }
+  }
+}
+@keyframes recede {
+  to {
+    transform: scale(0.95);
+    filter: brightness(0.82);
+  }
+}
+
+/* Timeline: the line fills up to the middle of the viewport. */
+.track {
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      view-timeline: --track block;
+    }
+    .track > * {
+      /* Through a variable: the CSS minifier folds a literal name into the
+         `animation` shorthand, which browsers reject. */
+      --timeline: --track;
+      animation: fill-track linear both;
+      animation-timeline: var(--timeline);
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+  }
+}
+@keyframes fill-track {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out);
+}
+/* The new header takes over at once: its highlight then travels live. */
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js [data-reveal="title"] > span {
+    transform: none;
+    transition-property: opacity;
+  }
+  .rise > *,
+  .land,
+  .settle {
+    animation: none;
   }
 }

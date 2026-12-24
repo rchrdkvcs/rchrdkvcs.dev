@@ -1,11 +1,16 @@
 ---
+import Certifications from "../components/Certifications.astro";
 import Section from "../components/Section.astro";
 import Timeline from "../components/Timeline.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Experiences">
-  <Section title="experiences" description="Where I've worked and what I did there.">
+  <Section level="h1" title="experiences" description="Where I've worked and what I did there.">
     <Timeline />
+  </Section>
+
+  <Section id="certifications" title="certifications" description="What I've been tested on.">
+    <Certifications />
   </Section>
 </Layout>

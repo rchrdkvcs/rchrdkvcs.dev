@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import Badge from "./Badge.astro";
+import Logo from "./Logo.astro";
+import ProjectIcon from "./ProjectIcon.astro";
+import ProjectLinks from "./ProjectLinks.astro";
+
+interface Props {
+  // Up to 5: the scroll timelines in global.css are declared one by one.
+  projects: CollectionEntry<"projects">[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ol class="stack flex flex-col gap-6 lg:gap-10">
+  {projects.map((project, i) => {
+    const { id, data } = project;
+    return (
+      <li style={`--i: ${i}; --own: --card-${i + 1}; --next: --card-${i + 2}`}>
+        <article class="group relative grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:h-[clamp(28rem,66svh,40rem)] bg-elevated ring ring-primary overflow-clip">
+          <div class="flex flex-col p-5 sm:p-8 max-lg:order-last">
+            <ProjectIcon project={project} class="size-14 mb-6" />
+            <h3
+              class="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-[-0.05em] text-highlighted w-fit max-w-full wrap-anywhere"
+              style={`view-transition-name: project-${id}`}
+            >
+              <a href={`/projects/${id}/`} class="after:absolute after:inset-0">
+                {data.name}
+              </a>
+            </h3>
+            <p class="mt-5 text-base text-pretty text-muted">{data.description}</p>
+            <div class="mt-auto pt-8 flex flex-wrap gap-2">
+              {data.tags.map((tag) => (
+                <Badge label={tag} />
+              ))}
+            </div>
+            <div class="mt-6 -ms-2 flex items-center justify-between">
+              <div class="relative z-1">
+                <ProjectLinks project={project} />
+              </div>
+              <span class="inline-flex items-center justify-center size-11 bg-primary text-inverted transition-colors duration-150 group-hover:bg-accent group-hover:text-white" aria-hidden="true">
+                <Icon name="pixelarticons:arrow-right" class="size-6 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+              </span>
+            </div>
+          </div>
+          {data.cover ? (
+            <div class="relative overflow-hidden max-lg:aspect-16/10 max-lg:border-b lg:border-s border-primary bg-inverted">
+              <Image
+                src={data.cover}
+                alt=""
+                widths={[640, 960, 1440]}
+                sizes="(min-width: 64rem) 55vw, 100vw"
+                class="size-full object-cover object-top-left transition-transform duration-700 ease-out group-hover:scale-[1.025] origin-top-left"
+              />
+            </div>
+          ) : (
+            <div class="grid place-items-center max-lg:aspect-16/10 max-lg:border-b lg:border-s border-primary bg-inverted text-inverted">
+              <Logo class="w-1/2 h-auto text-inverted!" />
+            </div>
+          )}
+        </article>
+      </li>
+    );
+  })}
+</ol>

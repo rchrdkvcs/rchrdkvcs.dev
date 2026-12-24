@@ -6,7 +6,7 @@ const byOrder = (a: { data: { order: number } }, b: { data: { order: number } })
 // Missing end date = ongoing, so it sorts as the most recent.
 const endTime = (d?: Date) => d?.getTime() ?? Infinity;
 
-const formatMonth = (d: Date) =>
+export const formatMonth = (d: Date) =>
   d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export async function getProfile() {
@@ -18,6 +18,11 @@ export async function getProfile() {
 export async function getSkills() {
   const skills = await getCollection("skills");
   return skills.toSorted(byOrder);
+}
+
+export async function getCertifications() {
+  const certifications = await getCollection("certifications");
+  return certifications.toSorted(byOrder);
 }
 
 export async function getProjects() {

@@ -34,6 +34,9 @@ The file name is the URL slug (`/projects/<slug>/`). The Markdown body is the pr
 ---
 name: "My Project"
 description: "One-line summary shown on cards."
+cover: "./images/my-project-1.png" # optional, screenshot shown in project lists
+icon: "./icons/my-project.svg" # optional, the project's logo
+glyph: "pixelarticons:terminal-sharp" # optional, icon shown when there is no logo
 tags: ["Astro", "TypeScript"]
 github: "https://github.com/..." # optional
 demo: "https://..." # optional
@@ -65,6 +68,24 @@ volunteer: true # optional, shows a "Volunteer" badge
 
 Experiences are sorted automatically: current positions first, then by most recent end date. Durations of current positions are recomputed in the browser, so they stay accurate between deployments.
 
+### Certification
+
+Add an entry to `src/content/certifications.json`. The fields from `date` onwards are optional and shown only when set; `url` adds the "View certificate" link.
+
+```json
+{
+  "id": "acme",
+  "name": "Acme",
+  "title": "Certified developer",
+  "description": "What the certificate covers.",
+  "glyph": "pixel/medal",
+  "date": "2026-01-15",
+  "expires": "2029-01-15",
+  "score": { "value": 850, "max": 1000 },
+  "url": "https://..."
+}
+```
+
 ### Profile
 
 `profile.json` also accepts optional recruiter-facing fields, shown in the hero only when set:
@@ -81,24 +102,25 @@ For `resume`, drop the PDF in `public/` and reference it from the site root.
 
 ### Skill
 
-Skills are shown in the order they appear in `skills.json`. Icons use [Iconify](https://icon-sets.iconify.design) names from the `simple-icons`, `lucide`, `hugeicons` and `mdi` sets.
+Skills are shown in the order they appear in `skills.json`. Every icon on the site is pixel art and comes from one of two places:
+
+- `pixelarticons:<name>`: the [Pixelarticons](https://icon-sets.iconify.design/pixelarticons/) set, for interface icons and project glyphs. Use sizes that are multiples of 12px so pixels stay sharp.
+- `pixel/<name>`: drawn as text in `scripts/pixel-icons.mjs`, mostly for technology logos. Edit the drawing, then run `pnpm icons`. The 16-pixel ones are sharp at 16, 32, 48px and so on.
 
 ```json
 {
   "id": "astro",
   "label": "Astro",
-  "icon": "simple-icons:astro",
+  "icon": "pixel/astro",
   "description": "Building fast content sites with Astro."
 }
 ```
 
 ## Deployment
 
-Deployed on Cloudflare as static assets (`wrangler.jsonc`, no Worker script). Cache headers for hashed assets live in `public/_headers`.
+Hosted on Azure Static Web Apps. The workflow in `.github/workflows/` builds the site and uploads `dist/` on every push to `main`, and pull requests get a preview environment.
 
-- Workers Builds: build command `pnpm build`, deploy command `npx wrangler deploy`, root directory `/`. Set the build variable `PNPM_VERSION=11.22.0` to match `packageManager` in `package.json`; the workspace's `allowBuilds` configuration requires pnpm 11. The default Cloudflare build environment failed during dependency installation with `packages field missing or empty`.
-- Pages: build command `pnpm build`, output directory `dist`; use the same `PNPM_VERSION` build variable.
-- Manual: `pnpm run deploy` (builds, then runs `wrangler deploy`).
+`public/staticwebapp.config.json` holds the hosting rules: long-lived cache headers for hashed assets and the custom 404 page.
 
 ## Migrating from Directus
 

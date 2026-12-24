@@ -1,0 +1,15 @@
+[
+  {
+    "id": "opquast",
+    "name": "Opquast",
+    "title": "Mastering web quality",
+    "description": "A shared reference of around 240 good practices covering accessibility, performance, security, SEO, privacy and content.",
+    "glyph": "pixel/medal",
+    "date": "2025-05-01",
+    "expires": "2028-05-01",
+    "score": {
+      "value": 700,
+      "max": 1000
+    }
+  }
+]
